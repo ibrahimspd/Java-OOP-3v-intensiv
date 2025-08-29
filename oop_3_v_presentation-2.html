@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Objektorienterad Programmering - 3 Veckor</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg1: #667eea;
+      --bg2: #764ba2;
+      --ink: #2c3e50;
+      --muted: #7f8c8d;
+      --card: #ffffff;
+      --accent: #667eea;
+      --accent-2: #e67e22;
+      --shadow: 0 4px 15px rgba(0,0,0,0.1);
+      --glass: rgba(255,255,255,0.1);
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+      color: #333;
+      overflow: hidden;
+    }
+
+    .presentation-container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      width: 100%;
+      height: 100%;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      background: white;
+      position: relative;
+    }
+
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    .slide-header { text-align: center; margin-bottom: 1.5rem; }
+    .slide-header h1 { font-size: 2.5rem; color: var(--ink); margin-bottom: .5rem; }
+    .slide-header h2 { font-size: 2rem; color: var(--accent); margin-bottom: .5rem; }
+    .slide-header .date { font-size: 1.1rem; color: var(--muted); font-weight: 500; }
+
+    .slide-content {
+      flex: 1; display: flex; flex-direction: column; justify-content: flex-start;
+      max-width: 1200px; width: 100%; overflow-y: auto;
+    }
+
+    /* Intro slides */
+    .intro-slide { text-align: center; background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%); color: white; }
+    .intro-slide h1 { font-size: 3.5rem; margin-bottom: 1rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+    .intro-slide .subtitle { font-size: 1.5rem; margin-bottom: 2rem; opacity: 0.9; }
+
+    .course-overview { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; margin-top: 2rem; }
+    .overview-card { background: var(--glass); padding: 1.5rem; border-radius: 10px; backdrop-filter: blur(10px); }
+
+    /* Week overview */
+    .week-overview { text-align: center; padding: 2rem; }
+    .week-overview h2 { font-size: 2.5rem; margin-bottom: 1rem; color: var(--ink); }
+    .week-goal {
+      font-size: 1.2rem; color: #34495e; background: #ecf0f1; padding: 1.5rem; border-radius: 10px; margin: 2rem 0; border-left: 5px solid var(--accent-2);
+    }
+
+    .topics-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 2rem; }
+    .topic-card { background: white; padding: 1rem; border-radius: 10px; box-shadow: var(--shadow); border-top: 4px solid var(--accent); }
+    .topic-card h4 { color: var(--ink); margin-bottom: .5rem; }
+    .topic-card p { font-size: .9rem; color: var(--muted); }
+
+    /* Day slides */
+    .day-slide .slide-content { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start; }
+    .main-content { background: #f8f9fa; padding: 1.5rem; border-radius: 10px; box-shadow: var(--shadow); }
+    .main-content h3 { color: var(--ink); margin-bottom: 1rem; font-size: 1.4rem; border-bottom: 2px solid var(--accent); padding-bottom: .5rem; }
+    .main-content ul { list-style: none; }
+    .main-content li { margin: .8rem 0; padding: .5rem; background: white; border-radius: 5px; border-left: 4px solid var(--accent); box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+    .sidebar { display: flex; flex-direction: column; gap: 1rem; }
+    .info-box { background: white; padding: 1.5rem; border-radius: 10px; box-shadow: var(--shadow); border-left: 4px solid var(--accent-2); }
+    .info-box h4 { color: var(--ink); margin-bottom: .5rem; }
+    .oop-highlight { border-left-color: #e74c3c !important; }
+    .git-highlight { border-left-color: #27ae60 !important; }
+    .uml-highlight { border-left-color: #3498db !important; }
+
+    /* Code examples */
+    .code-example {
+      background: #2c3e50; color: #ecf0f1; padding: 1rem; border-radius: 5px; overflow-x: auto;
+      font-family: 'Consolas','Monaco','Courier New',monospace; font-size: .85rem; margin: .5rem 0; border-left: 4px solid var(--accent); line-height: 1.4; white-space: pre; max-height: 60vh; overflow-y: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    /* Git workflow strip */
+    .git-workflow { display: flex; justify-content: space-between; align-items: center; margin: 1rem 0; background: #f8f9fa; padding: 1rem; border-radius: 10px; }
+    .git-step { background: white; padding: 1rem; border-radius: 8px; box-shadow: var(--shadow); text-align: center; flex: 1; margin: 0 .5rem; border-top: 3px solid #27ae60; }
+    .arrow { font-size: 1.5rem; color: #27ae60; margin: 0 .5rem; }
+
+    /* Weeks timeline */
+    .weeks-timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 2rem 0; }
+    .week-card { background: var(--glass); padding: 2rem; border-radius: 15px; backdrop-filter: blur(10px); text-align: center; }
+    .week-card h3 { font-size: 1.8rem; margin-bottom: 1rem; color: white; }
+    .week-card ul { list-style: none; }
+    .week-card li { margin: .5rem 0; color: rgba(255,255,255,0.9); }
+
+    /* Navigation */
+    #navigation { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); display: flex; gap: 1rem; z-index: 1000; }
+    .nav-btn { background: var(--accent); color: white; border: none; padding: .8rem 1.5rem; border-radius: 25px; cursor: pointer; font-size: 1rem; font-weight: bold; transition: all .3s ease; box-shadow: 0 4px 15px rgba(102,126,234,0.3); }
+    .nav-btn:hover { background: #5a67d8; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,0.4); }
+    .nav-btn:disabled { background: #bdc3c7; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .slide-counter { position: fixed; top: 2rem; right: 2rem; background: rgba(0,0,0,0.7); color: white; padding: .5rem 1rem; border-radius: 20px; font-weight: bold; z-index: 1000; }
+
+    /* OOP pillar cards */
+    .oop-pillars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1rem 0; }
+    .pillar-card { background: white; padding: 1rem; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .pillar-card.encapsulation { border-top: 4px solid #e74c3c; }
+    .pillar-card.inheritance { border-top: 4px solid #f39c12; }
+    .pillar-card.polymorphism { border-top: 4px solid #3498db; }
+    .pillar-card.abstraction { border-top: 4px solid #27ae60; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .topics-grid { grid-template-columns: repeat(2, 1fr); }
+      .day-slide .slide-content { grid-template-columns: 1fr; }
+      .weeks-timeline { grid-template-columns: 1fr; }
+      .course-overview { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-container">
+    <div class="slide-counter">
+      <span id="current-slide">1</span> / <span id="total-slides">21</span>
+    </div>
+
+    <!-- 1. Intro -->
+    <section class="slide active intro-slide" data-title="Intro">
+      <h1>Objektorienterad Programmering</h1>
+      <p class="subtitle">3 Veckor – Fördjupning i OOP, UML & Git</p>
+      <div class="course-overview">
+        <div class="overview-card"><h3>🏗️ Klasser & Objekt</h3><p>Grunderna i design</p></div>
+        <div class="overview-card"><h3>🔗 Inheritance & Polymorfism</h3><p>Flexibel kod</p></div>
+        <div class="overview-card"><h3>📊 UML-diagram</h3><p>Visualisera system</p></div>
+        <div class="overview-card"><h3>🌿 Git</h3><p>Versionshantering</p></div>
+      </div>
+    </section>
+
+    <!-- 2. Timeline -->
+    <section class="slide intro-slide" data-title="Kursöversikt">
+      <h1>3 Veckors Kursöversikt</h1>
+      <p class="subtitle">Vecka 39–41 – Progressiv fördjupning</p>
+      <div class="weeks-timeline">
+        <div class="week-card">
+          <h3>Vecka 39</h3>
+          <ul>
+            <li>📚 Klasser & objekt</li>
+            <li>🔒 Encapsulation</li>
+            <li>🎯 Access modifiers</li>
+            <li>🔧 Konstruktorer</li>
+            <li>📊 UML: Klassdiagram</li>
+          </ul>
+        </div>
+        <div class="week-card">
+          <h3>Vecka 40</h3>
+          <ul>
+            <li>🧬 Inheritance</li>
+            <li>🎭 Polymorfism</li>
+            <li>📄 Abstrakta klasser</li>
+            <li>🔌 Interfaces</li>
+            <li>🧩 UML: Arv</li>
+          </ul>
+        </div>
+        <div class="week-card">
+          <h3>Vecka 41</h3>
+          <ul>
+            <li>🌱 Git grunder</li>
+            <li>🌿 Branching & merge</li>
+            <li>🤝 Samarbete</li>
+            <li>🏗️ Designmönster</li>
+            <li>🎯 Slutprojekt</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Week 39 overview -->
+    <section class="slide week-overview" data-title="V39 Översikt">
+      <h2>Vecka 39 – Klasser och Objekt</h2>
+      <div class="week-goal"><strong>Veckomål:</strong> Förstå OOP-grunderna och skapa välstrukturerade klasser.</div>
+      <div class="oop-pillars">
+        <div class="pillar-card encapsulation"><h4>🔒 Encapsulation</h4><p>Skydda data via åtkomst</p></div>
+        <div class="pillar-card abstraction"><h4>🎯 Abstraktion</h4><p>Fokusera på det väsentliga</p></div>
+        <div class="pillar-card inheritance"><h4>🧬 Arv</h4><p>Återanvänd gemensam logik</p></div>
+        <div class="pillar-card polymorphism"><h4>🎭 Polymorfism</h4><p>Olika beteenden – samma form</p></div>
+      </div>
+      <div class="topics-grid">
+        <div class="topic-card"><h4>Måndag</h4><p>Intro till OOP</p></div>
+        <div class="topic-card"><h4>Tisdag</h4><p>Konstruktorer & access</p></div>
+        <div class="topic-card"><h4>Onsdag</h4><p>Metoder & encapsulation</p></div>
+        <div class="topic-card"><h4>Torsdag</h4><p>UML: Klassdiagram</p></div>
+        <div class="topic-card"><h4>Fredag</h4><p>Praktisk övning</p></div>
+      </div>
+
+    </section>
+
+    <!-- 4. V39 Mån -->
+    <section class="slide day-slide" data-title="V39 Mån">
+      <div class="slide-header"><h2>Vecka 39 – Måndag</h2><p class="date">23 september</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Introduktion till OOP och första klasser</h3>
+          <ul>
+            <li><strong>Vad är OOP?</strong>
+<pre class="code-example">// OOP organiserar kod kring objekt
+// Verklig värld → Kod
+// Person → class Person, Bil → class Car, Konto → class BankAccount</pre>
+            </li>
+            <li><strong>Första klassen</strong>
+<pre class="code-example">public class Person {
+  private String name;
+  private int age;
+  private String email;
+
+  public Person(String name, int age, String email) {
+    this.name = name; this.age = age; this.email = email;
+  }
+
+  public void introduce() { System.out.println("Hej, jag heter " + name); }
+}</pre>
+            </li>
+            <li><strong>Skapa objekt</strong>
+<pre class="code-example">public class Main {
+  public static void main(String[] args) {
+    Person alice = new Person("Alice", 25, "alice@example.com");
+    alice.introduce();
+  }
+}</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box oop-highlight"><h4>OOP Fördelar</h4><p>• Återanvändbar kod<br>• Modulär design<br>• Lättare underhåll<br>• Naturlig modellering</p></div>
+          <div class="info-box"><h4>Praktiskt</h4><p>Skapa egna klasser för Bok, Student, Bil</p></div>
+        </div>
+      </div>
+      <div style="margin-top: 20px; text-align:center;">
+        <button class="nav-btn" data-goto="3">← Föregående</button>
+        <button class="nav-btn" data-goto="5">Nästa →</button>
+      </div>
+    </section>
+
+    <!-- 5. V39 Tis -->
+    <section class="slide day-slide" data-title="V39 Tis">
+      <div class="slide-header"><h2>Vecka 39 – Tisdag</h2><p class="date">24 september</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Konstruktorer och access modifiers</h3>
+          <ul>
+            <li><strong>Konstruktorer</strong>
+<pre class="code-example">public class BankAccount {
+    private String accountNumber;
+    private double balance;
+
+    public BankAccount() {
+        this("000000", 0.0);
+    }
+
+    public BankAccount(String accountNumber, double initialBalance) {
+        this.accountNumber = accountNumber;
+        this.balance = initialBalance;
+    }
+}</pre>
+            </li>
+            <li><strong>Åtkomstnivåer</strong>
+<pre class="code-example">public class Student {
+  private String studentId; // private – endast i klassen
+  protected String name;    // protected – paket + subklasser
+  public String university; // public – överallt
+  String email;             // default – i paket
+}</pre>
+            </li>
+            <li><strong>Getter & Setter</strong>
+<pre class="code-example">public class Product {
+    private String name;
+    private double price;
+
+    public double getPrice() {
+        return price;
+    }
+
+    public void setPrice(double price) {
+        if (price < 0) {
+            throw new IllegalArgumentException("Negativt pris");
+        }
+        this.price = price;
+    }
+}</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box oop-highlight"><h4>Best Practice</h4><p>Använd <em>private</em> för fält, <em>public</em> för nödvändiga metoder.</p></div>
+          <div class="info-box"><h4>Övning</h4><p>Bygg en <strong>Rectangle</strong>-klass med validering.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. V39 Ons -->
+    <section class="slide day-slide" data-title="V39 Ons">
+      <div class="slide-header"><h2>Vecka 39 – Onsdag</h2><p class="date">25 september</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Metoder och inkapsling</h3>
+          <ul>
+            <li><strong>Instansmetoder</strong>
+<pre class="code-example">public class Calculator {
+  private double result = 0.0;
+  public void add(double n) { result += n; }
+  public void subtract(double n) { result -= n; }
+  public double getResult() { return result; }
+}</pre>
+            </li>
+            <li><strong>Statiska metoder</strong>
+<pre class="code-example">public class MathUtils {
+  public static double area(double r) { return Math.PI * r * r; }
+  public static int max(int a,int b){ return a > b ? a : b; }
+}
+// Användning: double a = MathUtils.area(5.0);</pre>
+            </li>
+            <li><strong>Encapsulation-exempel</strong>
+<pre class="code-example">public class Temperature {
+  private double celsius;
+  public void setCelsius(double c) { this.celsius = Math.max(c, -273.15); }
+  public double getFahrenheit() { return (celsius * 9.0/5.0) + 32; }
+}</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box oop-highlight"><h4>Principer</h4><p>Göm interna detaljer – exponera ett stabilt API.</p></div>
+          <div class="info-box"><h4>Praktiskt</h4><p>Implementera <strong>BankAccount</strong> med säker uttagslogik.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. V39 Tor UML -->
+    <section class="slide day-slide" data-title="V39 Tor UML">
+      <div class="slide-header"><h2>Vecka 39 – Torsdag</h2><p class="date">26 september</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>UML Klassdiagram</h3>
+          <ul>
+            <li><strong>UML-notation</strong>
+<pre class="code-example">┌────────────────────┐
+│       Person       │ ← Klassnamn
+├────────────────────┤
+│ - name: String     │
+│ - age: int         │  (- = private, + = public)
+├────────────────────┤
+│ + Person(name,age) │
+│ + getName():String │
+└────────────────────┘</pre>
+            </li>
+            <li><strong>Från Java till UML</strong>
+<pre class="code-example">public class Car {
+  private String brand; protected double price;
+  public Car(String brand) { this.brand = brand; }
+  public String getBrand(){ return brand; }
+}
+// UML:
+//  Car
+// ─────────────
+// - brand: String
+// # price: double
+// + Car(brand)
+// + getBrand(): String</pre>
+            </li>
+            <li><strong>Relationer</strong>
+<pre class="code-example">Association:  Person ───── Car (använder)
+Aggregation:  School ◇──── Student (har)
+Composition:  House ◆──── Room (äger)</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box uml-highlight"><h4>Varför UML?</h4><p>• Visualiserar design<br>• Standardiserat språk<br>• Underlättar planering och kommunikation</p></div>
+          <div class="info-box"><h4>Verktyg</h4><p>Draw.io • Lucidchart • PlantUML • Visual Paradigm</p></div>
+        </div>
+      </div> 
+    </section>
+
+    <!-- 8. V39 Fre Projekt -->
+    <section class="slide day-slide" data-title="V39 Fre Projekt">
+      <div class="slide-header"><h2>Vecka 39 – Fredag</h2><p class="date">27 september</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Praktisk övning – E‑handelssystem</h3>
+          <ul>
+            <li><strong>Projektuppgift</strong>
+<pre class="code-example">Klasser: Product, Customer, ShoppingCart, Order
+• Product: name, price, stockQuantity; isInStock()
+• Customer: name, email; toString()
+• ShoppingCart: addItem(), removeItem(), getTotalPrice()
+• Order: orderId, items; calculateTotal()</pre>
+            </li>
+            <li><strong>Exempel</strong>
+<pre class="code-example">public class Product {
+  private String name; private double price; private int stockQuantity;
+  public Product(String name,double price,int stock){ this.name=name; setPrice(price); this.stockQuantity=stock; }
+  public void setPrice(double p){ if(p<0) throw new IllegalArgumentException(); this.price=p; }
+  public boolean isInStock(){ return stockQuantity>0; }
+}</pre>
+            </li>
+            <li><strong>Demo</strong>
+<pre class="code-example">Product laptop = new Product("Laptop",15000,5);
+Customer alice = new Customer("Alice","alice@example.com");
+ShoppingCart cart = new ShoppingCart(alice);
+cart.addItem(laptop);
+System.out.println("Total: "+cart.getTotalPrice()+" SEK");</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box oop-highlight"><h4>Bedömning</h4><p>• Korrekt klassdesign<br>• Rätt inkapsling<br>• UML-diagram<br>• Fungerande demo</p></div>
+          <div class="info-box"><h4>Extra</h4><p>Lägg till rabatter och kupongkoder.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Week 40 overview -->
+    <section class="slide week-overview" data-title="V40 Översikt">
+      <h2>Vecka 40 – Inheritance & Polymorfism</h2>
+      <div class="week-goal"><strong>Veckomål:</strong> Behärska arv, polymorfism, abstraktion och interfaces.</div>
+      <div class="oop-pillars">
+        <div class="pillar-card inheritance"><h4>🧬 Arv</h4><p>Bas- och subklasser</p></div>
+        <div class="pillar-card polymorphism"><h4>🎭 Polymorfism</h4><p>Samma API – olika beteenden</p></div>
+        <div class="pillar-card abstraction"><h4>📄 Abstrakta klasser</h4><p>Gemensam mall</p></div>
+        <div class="pillar-card encapsulation"><h4>🔌 Interfaces</h4><p>Kontrakt för implementation</p></div>
+      </div>
+      <div class="topics-grid">
+        <div class="topic-card"><h4>Måndag</h4><p>extends & super</p></div>
+        <div class="topic-card"><h4>Tisdag</h4><p>Override & super()</p></div>
+        <div class="topic-card"><h4>Onsdag</h4><p>Abstrakt & Interface</p></div>
+        <div class="topic-card"><h4>Torsdag</h4><p>Polymorfism i praktiken</p></div>
+        <div class="topic-card"><h4>Fredag</h4><p>UML Arv</p></div>
+      </div>
+    </section>
+
+    <!-- 10. V40 Mån Arv -->
+    <section class="slide day-slide" data-title="V40 Mån Arv">
+      <div class="slide-header"><h2>Vecka 40 – Måndag</h2><p class="date">30 september</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Arv: extends, super & konstruktorer</h3>
+          <ul>
+            <li><strong>Bas/Subklass</strong>
+<pre class="code-example">class Animal {
+    public void speak() {
+        System.out.println("...");
+    }
+}
+
+class Dog extends Animal {
+    @Override
+    public void speak() {
+        System.out.println("Voff!");
+    }
+}</pre>
+            </li>
+            <li><strong>Konstruktorkedja</strong>
+<pre class="code-example">class Vehicle {
+    private final int wheels;
+
+    public Vehicle(int wheels) {
+        this.wheels = wheels;
+    }
+}
+
+class Car extends Vehicle {
+    public Car() {
+        super(4);
+    }
+}</pre>
+            </li>
+            <li><strong>Final & protected</strong>
+<pre class="code-example">class Base {
+    protected void hook() { }
+}
+
+class Child extends Base {
+    @Override
+    protected void hook() {
+        // ...
+    }
+}</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box"><h4>Fallgropar</h4><p>Undvik djupt arvsträd – föredra komposition när möjligt.</p></div>
+          <div class="info-box"><h4>Övning</h4><p>Bygg hierarkin <em>Shape → Rectangle/Circle</em>.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. V40 Tis Override -->
+    <section class="slide day-slide" data-title="V40 Tis Override">
+      <div class="slide-header"><h2>Vecka 40 – Tisdag</h2><p class="date">1 oktober</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Method overriding & polymorfism</h3>
+          <ul>
+            <li><strong>Override</strong>
+<pre class="code-example">abstract class Shape {
+    abstract double area();
+}
+
+class Circle extends Shape {
+    private final double radius;
+
+    public Circle(double radius) {
+        this.radius = radius;
+    }
+
+    @Override
+    double area() {
+        return Math.PI * radius * radius;
+    }
+}
+
+class Rect extends Shape {
+    private final double width;
+    private final double height;
+
+    public Rect(double width, double height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    @Override
+    double area() {
+        return width * height;
+    }
+}</pre>
+            </li>
+            <li><strong>Polymorf lista</strong>
+<pre class="code-example">List<Shape> shapes = List.of(
+    new Circle(2),
+    new Rect(3, 4)
+);
+
+for (Shape shape : shapes) {
+    System.out.println(shape.area());
+}</pre>
+            </li>
+            <li><strong>toString & equals</strong>
+<pre class="code-example">@Override
+public String toString() {
+    return "Circle(r=" + radius + ")";
+}</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box"><h4>Tips</h4><p>Använd @Override för säkerhet och läsbarhet.</p></div>
+          <div class="info-box"><h4>Övning</h4><p>Skapa en <em>TextShape</em> som ritar text och beräknar area.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. V40 Ons Abstrakt/Interface -->
+    <section class="slide day-slide" data-title="V40 Ons Abstrakt">
+      <div class="slide-header"><h2>Vecka 40 – Onsdag</h2><p class="date">2 oktober</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Abstrakta klasser & Interfaces</h3>
+          <ul>
+            <li><strong>Abstrakt klass</strong>
+<pre class="code-example">abstract class Repository {
+    abstract void save(Object entity);
+
+    public void log(String message) {
+        System.out.println(message);
+    }
+}</pre>
+            </li>
+            <li><strong>Interface</strong>
+<pre class="code-example">interface Persistable {
+    void save();
+}
+
+class User implements Persistable {
+    @Override
+    public void save() {
+        // ...
+    }
+}</pre>
+            </li>
+            <li><strong>Flera interfaces</strong>
+<pre class="code-example">interface Json {
+    String toJson();
+}
+
+class User implements Persistable, Json {
+    @Override
+    public void save() {
+        // ...
+    }
+
+    @Override
+    public String toJson() {
+        return "{}";
+    }
+}</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box"><h4>Val av typ</h4><p>Abstrakt: delad bas med viss logik.<br>Interface: endast kontrakt.</p></div>
+          <div class="info-box"><h4>Övning</h4><p>Designa ett betalnings-API (Card, Swish) via interface.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. V40 Tor Polymorfism -->
+    <section class="slide day-slide" data-title="V40 Tor Poly">
+      <div class="slide-header"><h2>Vecka 40 – Torsdag</h2><p class="date">3 oktober</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Polymorfism i praktiken</h3>
+          <ul>
+            <li><strong>Strategi-mönster</strong>
+<pre class="code-example">interface Discount {
+    double apply(double total);
+}
+
+class NoDiscount implements Discount {
+    @Override
+    public double apply(double total) {
+        return total;
+    }
+}
+
+class Percentage implements Discount {
+    private final double percentage;
+
+    public Percentage(double percentage) {
+        this.percentage = percentage;
+    }
+
+    @Override
+    public double apply(double total) {
+        return total * (1 - percentage);
+    }
+}</pre>
+            </li>
+            <li><strong>Inversion of Control</strong>
+<pre class="code-example">class Checkout {
+    private final Discount discount;
+
+    public Checkout(Discount discount) {
+        this.discount = discount;
+    }
+
+    public double total(double amount) {
+        return discount.apply(amount);
+    }
+}</pre>
+            </li>
+            <li><strong>Testbarhet</strong>
+<pre class="code-example">// Skicka in en fake Discount i tester för att styra beteende</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box"><h4>Varför?</h4><p>Mindre koppling, högre återanvändning.</p></div>
+          <div class="info-box"><h4>Övning</h4><p>Implementera flera <em>ShippingCost</em>-strategier.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. V40 Fre UML Arv -->
+    <section class="slide day-slide" data-title="V40 Fre UML">
+      <div class="slide-header"><h2>Vecka 40 – Fredag</h2><p class="date">4 oktober</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>UML – Arv och relationer</h3>
+          <ul>
+            <li><strong>Arv i UML</strong>
+<pre class="code-example">            ┌─────────┐
+            │  Shape  │
+            └────┬────┘
+        ┌────────┴────────┐
+     ┌──┴──┐           ┌──┴──┐
+     │Rect │           │Circle│</pre>
+            </li>
+            <li><strong>Interface‑realisering</strong>
+<pre class="code-example">PaymentService ◁────── SwishPayment
+(trashed triangel = realisering)</pre>
+            </li>
+            <li><strong>Komposition vs Aggregation</strong>
+<pre class="code-example">Order ◆─── OrderItem (komposition)
+Team  ◇─── Player    (aggregation)</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box uml-highlight"><h4>Tips</h4><p>Rita bara det som tillför förståelse – undvik brus.</p></div>
+          <div class="info-box"><h4>Övning</h4><p>Modellera e‑handelsdomänen i UML.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15. Week 41 overview -->
+    <section class="slide week-overview" data-title="V41 Översikt">
+      <h2>Vecka 41 – Git & Designmönster</h2>
+      <div class="week-goal"><strong>Veckomål:</strong> Jobba professionellt med Git och använda grundläggande mönster.</div>
+      <div class="topics-grid">
+        <div class="topic-card"><h4>Måndag</h4><p>Git – grunder</p></div>
+        <div class="topic-card"><h4>Tisdag</h4><p>Branching & Merge</p></div>
+        <div class="topic-card"><h4>Onsdag</h4><p>Team-workflows</p></div>
+        <div class="topic-card"><h4>Torsdag</h4><p>Designmönster</p></div>
+        <div class="topic-card"><h4>Fredag</h4><p>Slutprojekt Demo</p></div>
+      </div>
+    </section>
+
+    <!-- 16. V41 Mån Git grunder -->
+    <section class="slide day-slide" data-title="V41 Mån Git">
+      <div class="slide-header"><h2>Vecka 41 – Måndag</h2><p class="date">7 oktober</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Git – grunder</h3>
+          <ul>
+            <li><strong>Init & första commit</strong>
+<pre class="code-example">git init
+git add .
+git commit -m "Initial commit"</pre>
+            </li>
+            <li><strong>Historia & status</strong>
+<pre class="code-example">git status
+git log --oneline --graph</pre>
+            </li>
+            <li><strong>Remote</strong>
+<pre class="code-example">git remote add origin https://example.com/repo.git
+git push -u origin main</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box git-highlight"><h4>Begrepp</h4><p>Repository • Commit • Branch • Merge • Remote</p></div>
+          <div class="info-box"><h4>Övning</h4><p>Skapa ett repo och publicera till GitHub.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. V41 Tis Branching -->
+    <section class="slide day-slide" data-title="V41 Tis Branching">
+      <div class="slide-header"><h2>Vecka 41 – Tisdag</h2><p class="date">8 oktober</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Branching & Merge</h3>
+          <ul>
+            <li><strong>Skapa & byta branch</strong>
+<pre class="code-example">git switch -c feature/login
+# eller
+git checkout -b feature/login</pre>
+            </li>
+            <li><strong>Merge</strong>
+<pre class="code-example">git switch main
+git merge feature/login</pre>
+            </li>
+            <li><strong>Rebase (fortsättning)</strong>
+<pre class="code-example">git switch feature/login
+git rebase main</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box git-highlight"><h4>Konflikter</h4><p>Lös i filerna → add → fortsätt merge/rebase.</p></div>
+          <div class="info-box"><h4>Övning</h4><p>Simulera konflikt och lös den korrekt.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 18. V41 Ons Collaboration -->
+    <section class="slide day-slide" data-title="V41 Ons Samarbete">
+      <div class="slide-header"><h2>Vecka 41 – Onsdag</h2><p class="date">9 oktober</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Samarbete: Pull Requests & Code Review</h3>
+          <ul>
+            <li><strong>Typiskt flöde</strong>
+              <div class="git-workflow">
+                <div class="git-step">fork/clone</div>
+                <div class="arrow">→</div>
+                <div class="git-step">branch</div>
+                <div class="arrow">→</div>
+                <div class="git-step">commit</div>
+                <div class="arrow">→</div>
+                <div class="git-step">push</div>
+                <div class="arrow">→</div>
+                <div class="git-step">PR + review</div>
+              </div>
+            </li>
+            <li><strong>Commits</strong>
+<pre class="code-example">git add -p
+git commit -m "feat(login): validering av email"</pre>
+            </li>
+            <li><strong>CI-signal</strong>
+<pre class="code-example"># PR triggar tester – fixa rött innan merge</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box git-highlight"><h4>Tips</h4><p>Små PRs • Beskriv syfte • Skärpta reviewers • Checklistor</p></div>
+          <div class="info-box"><h4>Övning</h4><p>Öppna en PR och gör en code review.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 19. V41 Tor Designmönster -->
+    <section class="slide day-slide" data-title="V41 Tor Patterns">
+      <div class="slide-header"><h2>Vecka 41 – Torsdag</h2><p class="date">10 oktober</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Designmönster: Singleton, Factory, Strategy</h3>
+          <ul>
+            <li><strong>Singleton</strong>
+<pre class="code-example">class Config {
+    private static final Config INSTANCE = new Config();
+    private Config() { }
+
+    public static Config get()
+    { return INSTANCE;
+    }
+}</pre>
+            </li>
+            <li><strong>Factory</strong>
+<pre class="code-example">interface Shape { }
+class Circle implements Shape { }
+class ShapeFactory 
+{ 
+  static Shape of(String t)
+  { return switch(t)
+    { 
+      case "circle" -> new Circle(); 
+      default -> throw new IllegalArgumentException(); 
+  }; 
+}}</pre>
+            </li>
+            <li><strong>Strategy (repris)</strong>
+<pre class="code-example">// Se Discount-exemplet – byt algoritm vid runtime</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box"><h4>Anti‑mönster</h4><p>Gud‑objekt, för tidig optimering, överanvändning av arv.</p></div>
+          <div class="info-box"><h4>Övning</h4><p>Refaktorera till Factory + Strategy.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 20. V41 Fre Slutprojekt -->
+    <section class="slide day-slide" data-title="V41 Fre Slutprojekt">
+      <div class="slide-header"><h2>Vecka 41 – Fredag</h2><p class="date">11 oktober</p></div>
+      <div class="slide-content">
+        <div class="main-content">
+          <h3>Slutprojekt – Demo & Retrospektiv</h3>
+          <ul>
+            <li><strong>Leverabler</strong>
+<pre class="code-example">• Kod i Git-repo (README, instruktioner)
+• UML-diagram (klass + relationer)
+• Presentation (5–7 min)
+• Live‑demo</pre>
+            </li>
+            <li><strong>Bedömningskriterier</strong>
+<pre class="code-example">Designkvalitet • Ren kod • Git-historik • Testbarhet • Demo</pre>
+            </li>
+            <li><strong>Retrospektiv</strong>
+<pre class="code-example">Vad gick bra? Vad kan förbättras? Vilka lärdomar tar vi med oss?</pre>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar">
+          <div class="info-box"><h4>Tips</h4><p>Öva demo • Förbered data • Minimera risk</p></div>
+          <div class="info-box"><h4>Extra</h4><p>Publicera som GitHub Pages om möjligt.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 21. Avslut -->
+    <section class="slide intro-slide" data-title="Avslut">
+      <h1>Tack för idag!</h1>
+      <p class="subtitle">Frågor? Feedback? – Låt oss diskutera.</p>
+      <div class="course-overview">
+        <div class="overview-card"><h3>📬 Kontakt</h3><p>Skicka frågor och förslag</p></div>
+        <div class="overview-card"><h3>🧠 Repetition</h3><p>OOP‑pelare & mönster</p></div>
+        <div class="overview-card"><h3>🔧 Git‑vana</h3><p>Branch, PR, Review</p></div>
+        <div class="overview-card"><h3>🎯 Nästa steg</h3><p>Fördjupning & projekt</p></div>
+      </div>
+    </section>
+
+    <!-- Navigation -->
+    <div id="navigation">
+      <button id="prevBtn" class="nav-btn">← Föregående</button>
+      <button id="nextBtn" class="nav-btn">Nästa →</button>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const current = document.getElementById('current-slide');
+      const total = document.getElementById('total-slides');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      total.textContent = String(slides.length);
+
+      function setActive(index){
+        const i = Math.max(0, Math.min(index, slides.length - 1));
+        slides.forEach((s,idx)=> s.classList.toggle('active', idx===i));
+        current.textContent = String(i+1);
+        prevBtn.disabled = i === 0;
+        nextBtn.disabled = i === slides.length - 1;
+        location.hash = `#slide-${i+1}`;
+        // focus slide for accessibility
+        slides[i].setAttribute('tabindex','-1');
+        slides[i].focus({preventScroll:true});
+      }
+
+      function getIndexFromHash(){
+        const m = location.hash.match(/#slide-(\d+)/);
+        if(m){
+          const n = parseInt(m[1],10);
+          if(!Number.isNaN(n)) return Math.max(1, Math.min(n, slides.length)) - 1;
+        }
+        return 0;
+      }
+
+      // nav buttons
+      prevBtn.addEventListener('click', ()=> setActive(activeIndex()-1));
+      nextBtn.addEventListener('click', ()=> setActive(activeIndex()+1));
+
+      // in-slide jump buttons
+      document.body.addEventListener('click', (e)=>{
+        const btn = e.target.closest('[data-goto]');
+        if(btn){
+          const n = parseInt(btn.getAttribute('data-goto'),10) - 1;
+          setActive(n);
+        }
+      });
+
+      // keyboard
+      document.addEventListener('keydown', (e)=>{
+        if(['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); setActive(activeIndex()+1); }
+        if(['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); setActive(activeIndex()-1); }
+        if(e.key === 'Home') { setActive(0); }
+        if(e.key === 'End') { setActive(slides.length-1); }
+      });
+
+      // resize: keep scroll top at 0 of active slide
+      window.addEventListener('resize', ()=> {
+        const i = activeIndex();
+        slides[i].scrollTop = 0;
+      });
+
+      function activeIndex(){ return slides.findIndex(s=> s.classList.contains('active')); }
+
+      // init from hash
+      setActive(getIndexFromHash());
+      window.addEventListener('hashchange', ()=> setActive(getIndexFromHash()));
+    })();
+  </script>
+</body>
+</html>
